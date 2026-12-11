@@ -60,7 +60,7 @@ rng(1);
 b = (rand(numel(y),1) - 0.5)*0.5;
 % Fit model in the log-space and plot it on the original time scale (minutes) 
 % to provide more interpretable representations
-GMModel = plotGMM2_logfit(y + b, 1);
+GMModel = plotGMM2_logfit(y + b, 2);
 ylim([0 0.05])
 
 
@@ -90,10 +90,10 @@ fprintf('Threshold in log-space = %.4f\n', zthr);
 fprintf('Threshold in original scale = %.4f m\n', ythr);
 
 
-criteria_interval = 18.1;
+criteria_interval = 18.3;
 % Calculate the SD of interval durations (> criteria) in each night
-SD_Healthy = get_interval_SD(data_Healthy, criteria_interval);
-SD_PTSD = get_interval_SD(data_PTSD, criteria_interval);
+[SD_Healthy, meanSD_Healthy] = get_interval_SD(data_Healthy, criteria_interval,'Healthy');
+[SD_PTSD, meanSD_PTSD] = get_interval_SD(data_PTSD, criteria_interval,'PTSD');
 
 function interval = get_interval_duration(data)
 % Calculate interval durations across all nights.
@@ -135,6 +135,7 @@ function GMModel = plotGMM2(y, bin_sz)
     y = y(isfinite(y));
 
     % Fit GMM
+    rng(1);
     GMModel = fitgmdist(y, 2,'Replicates',10);
 
     % Extract distribution components
@@ -149,6 +150,11 @@ function GMModel = plotGMM2(y, bin_sz)
 
     % Histogram
     edges = min(y):bin_sz:max(y);
+
+    if edges(end) < max(y)
+        edges(end+1) = edges(end) + bin_sz;
+    end
+
     figure;
     histogram(y, edges, 'Normalization', 'pdf', ...
         'FaceColor', [0.75 0.75 0.75], ...
@@ -185,6 +191,7 @@ function GMModel = plotGMM2_logfit(y, bin_sz)
 
     % Fit GMM in the log-space
     z = log(y);
+    rng(1);
     GMModel = fitgmdist(z, 2, 'Replicates',10);
 
     % Extract distribution components
@@ -199,6 +206,10 @@ function GMModel = plotGMM2_logfit(y, bin_sz)
 
     % Histogram on the original scale
     edges = min(y):bin_sz:max(y);
+
+    if edges(end) < max(y)
+        edges(end+1) = edges(end) + bin_sz;
+    end
 
     figure;
     histogram(y, edges, 'Normalization', 'pdf', ...
@@ -239,10 +250,12 @@ function GMModel = plotGMM2_logfit(y, bin_sz)
     fprintf('Weights:              %.3f, %.3f\n', w(1), w(2));
 end
 
-function SD = get_interval_SD(data, criteria)
-% Calculate SD of interval durations (> criteria) in each night.
+function [SD_ALL, SD_mean] = get_interval_SD(data, criteria, group)
+% Calculate SD of interval durations (> criteria) in each night and average SD within a participant.
 
-SD = [];
+SD_ALL = [];
+SD = cell(size(data,1),1);
+n = 0;
 
 % Loop over all nights
 for k = 1:size(data,1)
@@ -271,8 +284,12 @@ for k = 1:size(data,1)
 
         % Calculate SD of intervals
         if size(DIX,2) >= 2
-            SD(end+1,1) = std(DIX(2,:));
+            SD_ALL(end+1,1) = std(DIX(2,:));
+            SD{k,1}(end+1,1) = std(DIX(2,:));           
+            n = n+1;
         end
     end
 end
+SD_mean = cellfun(@mean, SD(:,1));
+fprintf('%d nights were included in %s.\n', n, group); 
 end

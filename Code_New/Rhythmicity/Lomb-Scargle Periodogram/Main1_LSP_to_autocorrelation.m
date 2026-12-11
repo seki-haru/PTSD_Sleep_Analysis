@@ -12,7 +12,7 @@ T_SL = exclude_SL(T);
 % T_SL: sleep stage data starting with sleep stages
 
 % Separate the target sleep stage from others
-data = stage_replace(T_SL, 4); % 0==Wake, 1==N1, 2==N2, 3==N3, 4==REM, 5==NotScore
+data = stage_replace(T_SL, 2); % 0==Wake, 1==N1, 2==N2, 3==N3, 4==REM, 5==NotScore
 % data: 0/1 sleep stage data (1==chosen stage 0==other stages)
 
 % Get the average probability across all participants
@@ -33,6 +33,7 @@ ylabel('Probability');
 % TFR: average latency of each subject
 
 % Calculate the 95% confidence interval for the SD of latency (Bias-corrected and acelerate bootstrap)
+rng(1);
 ci = bootci(1000,@(x) std(x),TFR); 
 [std(TFR),flip(ci')] % Print observed SD, upper ci, and lower ci.
 

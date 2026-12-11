@@ -8,7 +8,7 @@ folderName = 'Healthy';
 % 0==Wake, 1==N1, 2==N2, 3==N3, 4==R, 5==NotScored
 % N: subject IDs (column1) and their recording IDs (column2)
 
-latencyExclusion = 1; % 1==Start from sleep onset, 0==Start from record onset
+latencyExclusion = 0; % 1==Start from sleep onset, 0==Start from record onset
 if latencyExclusion == 1
     T = exclude_SL(T);% Exclude sleep latency
     % output: sleep stage data starting with sleep stage

@@ -11,7 +11,7 @@ T_Wake = exclude_Wake(T);% Exclude sleep latency and wake time after final awaki
 % T_Wake: sleep stage data starting and ending with sleep stage
 
 
-data = stage_replace(T_Wake, 0);% Separate the target sleep stage from others
+data = stage_replace(T_Wake, 4);% Separate the target sleep stage from others
 % data: 0/1 sleep stage data (1==chosen stage 0==other stages)
 [data,TFR] = remove_first_0(data);% Exclude latency of the target stage
 % data: sleep stage data without latency

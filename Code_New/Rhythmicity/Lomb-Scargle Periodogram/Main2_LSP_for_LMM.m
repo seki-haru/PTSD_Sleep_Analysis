@@ -1,17 +1,17 @@
 % Run on the folder storing sleep stage files
 
 clear all
-stage = 4; % Choose the target stage (0==Wake, 1==N1, 2==N2, 3==N3, 4==REM, 5==NotScored)
-T = 90; % target period in minutes 
+stage = 2; % Choose the target stage (0==Wake, 1==N1, 2==N2, 3==N3, 4==REM, 5==NotScored)
+T = 93; % target period in minutes 
 w = 20; % half-window in minutes; rhythmicity window is [T-w, T+w]
-T_weight = 90; % scaling window in minutes for night-level weights
+T_weight = 93; % scaling window in minutes for night-level weights
 epoch_minutes = 0.5; % 30 s epochs
 useSplineDetrending = false; % false -> standard LSP (use plomb path), true -> extended LSP (use spline detrend)
 
 % Compute rhythmicity features and build model tables
-D_Healthy = make_rhythmicity_data('Healthy', 0, stage, T_weight, useSplineDetrending, 0, epoch_minutes, T, w);
+[D_Healthy, M_Healthy] = make_rhythmicity_data('Healthy', 0, stage, T_weight, useSplineDetrending, 0, epoch_minutes, T, w);
 patient_offset = numel(categories(D_Healthy.patient)); % Shift the starting index of participant ID
-D_PTSD = make_rhythmicity_data('PTSD', 1, stage, T_weight, useSplineDetrending, patient_offset, epoch_minutes, T, w);
+[D_PTSD, M_PTSD] = make_rhythmicity_data('PTSD', 1, stage, T_weight, useSplineDetrending, patient_offset, epoch_minutes, T, w);
 % input: Group(Healthy or PTSD), group_id(Healthy = 0, PTSD = 1), 
 % the target stage, the scaling window, method, initial number of participant ID, epoch minutes, the target period, the half-window 
 % output: Rhythmicity index, patient ID, night #, PTSD status, severity score, weights
@@ -132,7 +132,7 @@ ci = [coef_tbl.Lower(idx), coef_tbl.Upper(idx)]; % CI
 end
 
 
-function Data = make_rhythmicity_data(group, group_id, stage, T_scale_minutes, useSplineDetrending, patient_offset, epoch_minutes, T_target_minutes, w_minutes)
+function [Data, metric_matrix] = make_rhythmicity_data(group, group_id, stage, T_scale_minutes, useSplineDetrending, patient_offset, epoch_minutes, T_target_minutes, w_minutes)
 % Compute rhythmicity features and build model table.
 
 if nargin < 4, T_scale_minutes = 90; end
